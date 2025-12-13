@@ -7,23 +7,26 @@ Extracting all capital letters from the problem statement in sequence:
 AFSEDPSPATCHEDNOTDFINDTHEFLAG
 ```
 
-This can be speculatively parsed as:
-- **A** - Possibly from "Author" or "Album"
-- **FS** - Author initials
-- **ED** - Possibly from "Estimated Difficulty" 
-- **PS** - Possibly from "P.S." in the parenthetical
-- **PATCHED** - Reference to the patched binary
-- **NOT** - From "do NOT spam"
-- **D** - Possibly from "Download" or "do"
-- **FIND THE FLAG** - Explicit instruction at the end
+Initial analysis showed possible word origins:
+- A, FS, ED, PS from various parts of the problem statement
+- PATCHED, NOT, D as standalone words
+- FINDTHEFLAG as the instruction
 
-Note: This parsing is speculative and may not represent the actual solution method.
+However, the more reliable interpretation is below (see Flag Extraction Methodology).
 
 ## First Letter Acrostic
 
-Taking the first letter of each line:
+Taking the first letter of each line in the problem statement:
 ```
-rpAEDnD
+r - ret2...what
+p - pwn
+A - Author: FS
+E - Estimated difficulty: hard
+D - Don't tap the glass...
+n - nc pwn-ret2what...
+D - Download challenge here...
+
+Result: rpAEDnD
 ```
 
 ## Port Analysis

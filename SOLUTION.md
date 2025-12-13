@@ -31,7 +31,7 @@ Don't tap the glass was a fire ass album (P.S. challenge has nothing to do with 
 
 nc pwn-ret2what.finals.blahaj.sg 17399
 
-Download challenge here(https://dist.blahaj.sg/pwn/ret2what/ret2what.zip) FIND THE FLAG
+Download challenge here (https://dist.blahaj.sg/pwn/ret2what/ret2what.zip) FIND THE FLAG
 ```
 
 ### Capital Letters Extraction
