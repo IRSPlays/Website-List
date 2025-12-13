@@ -6,7 +6,7 @@
 
 ## Challenge Description
 
-Don't tap the glass was a fire ass album (P.S. challenge has nothing to do with the album and remember to run the PATCHED binary (chall_patched). do NOT spam the server!!)
+Reference to "Don't tap the glass" album. Note: The challenge has nothing to do with the album. Important: Remember to run the PATCHED binary (chall_patched). Do NOT spam the server!
 
 ## Challenge Details
 

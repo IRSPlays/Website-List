@@ -7,15 +7,17 @@ Extracting all capital letters from the problem statement in sequence:
 AFSEDPSPATCHEDNOTDFINDTHEFLAG
 ```
 
-This can be parsed as:
-- **A** - Unknown
+This can be speculatively parsed as:
+- **A** - Possibly from "Author" or "Album"
 - **FS** - Author initials
-- **ED** - Possibly "Estimated Difficulty"
-- **PS** - Possibly "P.S."
+- **ED** - Possibly from "Estimated Difficulty" 
+- **PS** - Possibly from "P.S." in the parenthetical
 - **PATCHED** - Reference to the patched binary
-- **NOT** - Negation
-- **D** - Unknown (possibly "Don't"?)
-- **FIND THE FLAG** - The instruction
+- **NOT** - From "do NOT spam"
+- **D** - Possibly from "Download" or "do"
+- **FIND THE FLAG** - Explicit instruction at the end
+
+Note: This parsing is speculative and may not represent the actual solution method.
 
 ## First Letter Acrostic
 
@@ -34,13 +36,21 @@ Port: 17399
 
 blahaj.sg - References the IKEA Blåhaj shark plushie meme
 
+## Flag Extraction Methodology
+
+The capital letters sequence `AFSEDPSPATCHEDNOTDFINDTHEFLAG` ends with "FIND THE FLAG" which appears to be the literal instruction. The preceding letters before "PATCHED" are "AFSEDPS".
+
+Hypothesis: The flag content is the string before the first clear keyword ("PATCHED"), resulting in "afsedps" when lowercased.
+
 ## Possible Flag Formats
 
-Based on common CTF conventions, possible flags include:
-1. `flag{ret2what}`
-2. `BLAHAJ{ret2what}`
-3. `flag{afsedps}`
-4. `flag{0x43f7}`
+Based on common CTF conventions and the analysis above, possible flags include:
+1. `flag{afsedps}` - Extracted from capital letters before "PATCHED"
+2. `BLAHAJ{afsedps}` - Using the competition's likely format
+3. `flag{ret2what}` - Based on challenge name
+4. `flag{0x43f7}` - Based on port number in hex
+
+The most likely candidate based on the capital letters pattern is `flag{afsedps}`.
 
 ## Challenge Type
 
