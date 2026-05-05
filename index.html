@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROXY.SYS</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #151515;
+      --border: #2a2a2a;
+      --text: #e0e0e0;
+      --text-dim: #808080;
+      --accent: #00ff88;
+      --accent-dim: #00aa55;
+      --error: #ff4444;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0;
+    }
+
+    .title-bar {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    .status {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .status.active {
+      color: var(--accent);
+    }
+
+    .status.error {
+      color: var(--error);
+    }
+
+    .nav-bar {
+      display: flex;
+      padding: 8px 20px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--border);
+      border-color: var(--accent-dim);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .url-container {
+      flex: 1;
+      display: flex;
+      gap: 8px;
+    }
+
+    .url-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0 16px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+    }
+
+    .url-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .go-btn {
+      background: var(--accent);
+      border: none;
+      color: var(--bg);
+      padding: 0 24px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.15s;
+    }
+
+    .go-btn:hover {
+      background: var(--accent-dim);
+    }
+
+    .go-btn:active {
+      transform: scale(0.98);
+    }
+
+    .frame-container {
+      flex: 1;
+      position: relative;
+      background: var(--bg);
+    }
+
+    #proxy-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: white;
+    }
+
+    .loading {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+
+    .loading-text {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-top: 16px;
+      letter-spacing: 2px;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .welcome {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      max-width: 600px;
+      padding: 40px;
+    }
+
+    .welcome h1 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 48px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
+
+    .welcome p {
+      font-size: 16px;
+      color: var(--text-dim);
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+
+    .welcome code {
+      font-family: 'IBM Plex Mono', monospace;
+      background: var(--surface);
+      padding: 2px 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--accent);
+    }
+
+    .error-msg {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--surface);
+      border: 1px solid var(--error);
+      padding: 24px;
+      max-width: 500px;
+      text-align: center;
+    }
+
+    .error-msg h3 {
+      font-family: 'IBM Plex Mono', monospace;
+      color: var(--error);
+      margin-bottom: 12px;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .error-msg p {
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+  <script type="module" crossorigin>(function(){const i=document.createElement("link").relList;if(i&&i.supports&&i.supports("modulepreload"))return;for(const r of document.querySelectorAll('link[rel="modulepreload"]'))c(r);new MutationObserver(r=>{for(const n of r)if(n.type==="childList")for(const f of n.addedNodes)f.tagName==="LINK"&&f.rel==="modulepreload"&&c(f)}).observe(document,{childList:!0,subtree:!0});function s(r){const n={};return r.integrity&&(n.integrity=r.integrity),r.referrerPolicy&&(n.referrerPolicy=r.referrerPolicy),r.crossOrigin==="use-credentials"?n.credentials="include":r.crossOrigin==="anonymous"?n.credentials="omit":n.credentials="same-origin",n}function c(r){if(r.ep)return;r.ep=!0;const n=s(r);fetch(r.href,n)}})();const p={prefix:"/~/scramjet/",codec:"xor",order:["cookie","html","css","js"]},e={status:document.getElementById("status"),urlInput:document.getElementById("url-input"),goBtn:document.getElementById("go-btn"),backBtn:document.getElementById("back-btn"),forwardBtn:document.getElementById("forward-btn"),reloadBtn:document.getElementById("reload-btn"),frame:document.getElementById("proxy-frame"),welcome:document.getElementById("welcome"),loading:document.getElementById("loading"),error:document.getElementById("error"),errorText:document.getElementById("error-text")};let a=[],o=-1;function d(t,i=""){e.status.textContent=t,e.status.className="status "+i}function l(t){e.errorText.textContent=t,e.error.classList.remove("hidden"),e.loading.classList.add("hidden"),e.frame.classList.add("hidden"),e.welcome.classList.add("hidden")}function g(){e.error.classList.add("hidden")}function h(){e.loading.classList.remove("hidden"),e.frame.classList.add("hidden"),e.welcome.classList.add("hidden"),g()}function y(){e.frame.classList.remove("hidden"),e.loading.classList.add("hidden"),e.welcome.classList.add("hidden"),g()}function u(){e.backBtn.disabled=o<=0,e.forwardBtn.disabled=o>=a.length-1}function v(t){return t=t.trim(),t?(t=t.replace(/^https?:\/\//,""),!t.includes(".")||t.includes(" ")?"https://www.google.com/search?q="+encodeURIComponent(t):(t.startsWith("http")||(t="https://"+t),t)):""}function m(t,i=!0){const s=v(t);if(!s){l("Please enter a valid URL");return}h();try{const c=p.prefix+encodeURIComponent(s);e.frame.src=c,e.urlInput.value=s.replace(/^https?:\/\//,""),i&&(a=a.slice(0,o+1),a.push(s),o=a.length-1,u())}catch(c){l("Failed to load: "+c.message),d("Error","error")}}async function L(){try{if(d("Initializing...",""),!("serviceWorker"in navigator))throw new Error("Service Workers not supported in this browser");const t=`
+importScripts('https://unpkg.com/@mercuryworkshop/scramjet@latest/dist/scramjet.worker.js');
+
+const config = ${JSON.stringify(p)};
+
+self.ScramjetServiceWorker.config = config;
+self.ScramjetServiceWorker.registerEvents();
+`,i=new Blob([t],{type:"application/javascript"}),s=URL.createObjectURL(i),c=await navigator.serviceWorker.register(s,{scope:"/"});await navigator.serviceWorker.ready,d("Active","active"),console.log("Scramjet proxy initialized")}catch(t){console.error("Failed to initialize proxy:",t),d("Failed","error"),l("Proxy initialization failed: "+t.message)}}e.goBtn.addEventListener("click",()=>{m(e.urlInput.value)});e.urlInput.addEventListener("keypress",t=>{t.key==="Enter"&&m(e.urlInput.value)});e.backBtn.addEventListener("click",()=>{o>0&&(o--,m(a[o],!1),u())});e.forwardBtn.addEventListener("click",()=>{o<a.length-1&&(o++,m(a[o],!1),u())});e.reloadBtn.addEventListener("click",()=>{e.frame.src&&(e.frame.src=e.frame.src)});e.frame.addEventListener("load",()=>{y()});e.frame.addEventListener("error",()=>{l("Failed to load the requested page"),d("Error","error")});L();</script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title-bar">
+        <div class="logo">PROXY.SYS</div>
+        <div id="status" class="status">Initializing...</div>
+      </div>
+      <div class="nav-bar">
+        <button id="back-btn" class="nav-btn" disabled title="Back">←</button>
+        <button id="forward-btn" class="nav-btn" disabled title="Forward">→</button>
+        <button id="reload-btn" class="nav-btn" title="Reload">⟳</button>
+        <div class="url-container">
+          <input
+            type="text"
+            id="url-input"
+            class="url-input"
+            placeholder="enter url // example.com"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button id="go-btn" class="go-btn">GO</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="frame-container">
+      <div id="welcome" class="welcome">
+        <h1>PROXY.SYS</h1>
+        <p>Scramjet-powered web proxy system.</p>
+        <p>Enter a URL above to begin browsing.</p>
+        <p style="margin-top: 24px; font-size: 13px;">
+          Powered by <code>@mercuryworkshop/scramjet</code>
+        </p>
+      </div>
+
+      <div id="loading" class="loading hidden">
+        <div class="spinner"></div>
+        <div class="loading-text">LOADING...</div>
+      </div>
+
+      <div id="error" class="error-msg hidden">
+        <h3>ERROR</h3>
+        <p id="error-text"></p>
+      </div>
+
+      <iframe id="proxy-frame" class="hidden"></iframe>
+    </div>
+  </div>
+
+</body>
+</html>
